@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de Gestión Operativa — CUIT 30707519092</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{
+  --ink:#111827; --text:#374151; --muted:#6b7280; --line:#e5e7eb; --soft:#f9fafb; --bg:#ffffff;
+  --red:#b42318; --amber:#c27a1a; --blue:#2563eb; --slate:#64748b; --green:#2f6f56; --gray:#9ca3af;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:44px 32px 64px}
+h1{font-size:24px;font-weight:600;color:var(--ink);letter-spacing:-.01em;margin:0 0 6px}
+h2{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0}
+.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.sub{color:var(--muted);margin:0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{background:#fff;border:1px solid var(--line);color:var(--ink);padding:7px 14px;border-radius:6px;font-size:13px;transition:border-color .15s}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.meta{display:flex;gap:36px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:28px}
+.meta div span{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.meta div b{font-size:15px;font-weight:600;color:var(--ink)}
+#loadingBanner{padding:12px 0;color:var(--muted);font-size:13px;display:flex;align-items:center;gap:10px}
+.spinner{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.block-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.block-title span{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line);margin-bottom:32px}
+.kpi{padding:20px 16px 20px 0}
+.kpi+.kpi{padding-left:16px;border-left:1px solid var(--line)}
+.kpi .l{font-size:12px;color:var(--muted);margin-bottom:8px;min-height:34px}
+.kpi .v{font-size:26px;font-weight:600;color:var(--ink);letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .n{font-size:12px;color:var(--muted);margin-top:6px}
+.v-red{color:var(--red)!important}
+.v-amber{color:var(--amber)!important}
+.v-green{color:var(--green)!important}
+.alert{border-left:2px solid var(--red);padding:4px 0 4px 20px;margin-bottom:40px}
+.alert h3{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 4px}
+.alert p{margin:0 0 12px;color:var(--text)}
+.alert ul{list-style:none;margin:0;padding:0;font-size:13px;color:var(--text)}
+.alert li{padding:6px 0;border-top:1px solid var(--line)}
+.alert li b{font-weight:500;color:var(--ink)}
+.grid-eq{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-bottom:44px}
+.grid{display:grid;grid-template-columns:1fr 2fr;gap:48px;margin-bottom:48px}
+.box .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.box .top span{font-size:12px;color:var(--muted)}
+.cv{position:relative;height:250px}
+.foot-note{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+input,select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 12px;outline:none}
+input:focus,select:focus{border-color:var(--ink)}
+#busqueda{flex:1;min-width:240px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:#fff;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 13px;font-size:12px}
+.chip:hover{border-color:var(--ink)}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip-sep{width:1px;background:var(--line);margin:2px 2px}
+.section{margin-bottom:48px}
+.section .bar{display:flex;justify-content:space-between;align-items:center;padding:0 0 12px;gap:12px;flex-wrap:wrap}
+.scroll{overflow:auto;max-height:620px;border-top:1px solid var(--ink)}
+.scroll.free{max-height:none}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:#fff;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th.nosort{cursor:default}
+.ar{font-size:9px;color:var(--ink)}
+th[data-sort]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+th:hover{color:var(--ink)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+tr:hover td{background:var(--soft)}
+.c{text-align:center}.r{text-align:right}
+.num{font-variant-numeric:tabular-nums}
+.strong{color:var(--ink);font-weight:500}
+.mono{font-variant-numeric:tabular-nums;color:var(--muted)}
+.prog{display:flex;align-items:center;gap:8px;min-width:120px}
+.track{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--ink)}
+.fill-green{background:var(--green)}
+.prog span{min-width:42px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:12px}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.c-red{background:var(--red)}.c-amber{background:var(--amber)}.c-blue{background:var(--blue)}.c-slate{background:var(--slate)}.c-green{background:var(--green)}.c-gray{background:var(--gray)}
+.pager{display:flex;justify-content:space-between;align-items:center;padding-top:14px;font-size:12px;color:var(--muted);gap:12px;flex-wrap:wrap}
+.pager .btn{padding:3px 10px}
+.pager .grp{display:flex;gap:6px;align-items:center}
+.ellip{max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-top:20px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:1024px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi:nth-child(3n+1){padding-left:0;border-left:0}.grid,.grid-eq{grid-template-columns:1fr;gap:32px}}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(odd){padding-left:0;border-left:0}.wrap{padding:28px 16px}}
+@media print{
+  .no-print{display:none!important}
+  .wrap{padding:0}.scroll{max-height:none;overflow:visible}
+  .dot,.fill,.fill-green{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div>
+      <div class="eyebrow"><span id="hdr_contrato">CUIT 30707519092</span> · Auditoría Médica</div>
+      <h1>Tablero de Gestión Operativa — Exámenes Periódicos 2026</h1>
+      <p class="sub">Presencia por Link1 (Col. AG) y auditoría médica (Col. AC) por organismo y establecimiento. <span id="hdr_sync_badge">Conectando…</span></p>
+    </div>
+    <div class="actions no-print">
+      <button class="btn" id="btnSync" onclick="sincronizarEnVivo()">Actualizar</button>
+      <button class="btn" onclick="window.print()">Imprimir / PDF</button>
+      <button class="btn" onclick="exportarCSV()">Exportar CSV</button>
+      <button class="btn" onclick="resetFiltros()">Restablecer filtros</button>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div><span>CUIT Contrato (Col. C)</span><b id="hdr_cuit">30707519092</b></div>
+    <div><span>Fecha de corte</span><b id="hdr_corte">—</b></div>
+    <div><span>Vencimiento</span><b id="hdr_vencimiento">31/12/2026</b></div>
+    <div><span>Días restantes</span><b id="countdown_dias">—</b></div>
+    <div><span>Ritmo diario necesario</span><b id="hdr_ritmo">—</b></div>
+    <div><span>Estudios en base</span><b id="hdr_estudios">—</b></div>
+  </div>
+
+  <div id="loadingBanner"><span class="spinner"></span><span>Leyendo datos en vivo desde Hoja Madre…</span></div>
+
+  <!-- BLOQUE 1: PRESENCIA / LINK1 (COL AG) -->
+  <div class="block-title">
+    <h2>1. Asistencia y Carga de PDF (Link1 · Col. AG)</h2>
+    <span id="lbl_bloque_presencia">Universo total de establecimientos y empleados únicos (Col. AN)</span>
+  </div>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="l">Total empleados (AN)</div>
+      <div class="v" id="kpi_emp_total">—</div>
+      <div class="n"><span id="kpi_org_count">—</span> organismos</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Empleados con Link1</div>
+      <div class="v v-green" id="kpi_emp_link">—</div>
+      <div class="n"><span id="kpi_emp_link_pct">—%</span> · <span id="kpi_emp_sin_link">—</span> sin link</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Total establecimientos</div>
+      <div class="v" id="kpi_estab_total">—</div>
+      <div class="n"><span id="kpi_estab_con_pdf_sub">—</span> con al menos 1 link</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Estab. sin ningún presente</div>
+      <div class="v v-red" id="kpi_estab_sin_pres">—</div>
+      <div class="n"><span id="kpi_estab_sin_pres_pct">—%</span> · <span id="kpi_emp_en_sin_pres">—</span> emp. sin link</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Estab. asistencia parcial</div>
+      <div class="v v-amber" id="kpi_estab_parcial">—</div>
+      <div class="n"><span id="kpi_estab_parcial_pct">—%</span> · ≥1 trabajador c/ link</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Estab. completos (Link1)</div>
+      <div class="v v-green" id="kpi_estab_completo">—</div>
+      <div class="n"><span id="kpi_estab_completo_pct">—%</span> · todos los emp. c/ link</div>
+    </div>
+  </div>
+
+  <!-- BLOQUE 2: AUDITORÍA MÉDICA (COL AC) DE LOS QUE TIENEN PDF -->
+  <div class="block-title">
+    <h2>2. Auditoría Médica (Col. AC) — De los Establecimientos que tienen PDF</h2>
+    <span id="lbl_bloque_auditoria">Calculado sobre establecimientos con ≥1 trabajador con Link1</span>
+  </div>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="l">Estab. con PDF</div>
+      <div class="v" id="kpi_aud_universo">—</div>
+      <div class="n"><span id="kpi_aud_emp_tot">—</span> emp. totales en estas sedes</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Ningún empleado auditado</div>
+      <div class="v v-red" id="kpi_aud_ninguno">—</div>
+      <div class="n"><span id="kpi_aud_ninguno_pct">—%</span> · <span id="kpi_aud_ninguno_emp">—</span> emp. c/ Link1 s/ AC</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Parcialmente auditado</div>
+      <div class="v v-amber" id="kpi_aud_parcial">—</div>
+      <div class="n"><span id="kpi_aud_parcial_pct">—%</span> · avance parcial en AC</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Totalmente auditado</div>
+      <div class="v v-green" id="kpi_aud_total">—</div>
+      <div class="n"><span id="kpi_aud_total_pct">—%</span> · 100% estudios de 100% emp.</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Empleados auditados (AN)</div>
+      <div class="v v-green" id="kpi_emp_auditados">—</div>
+      <div class="n"><span id="kpi_emp_aud_pct">—%</span> del total (≥1 estudio en AC)</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Con PDF sin auditar (AN)</div>
+      <div class="v v-amber" id="kpi_emp_pdf_pend">—</div>
+      <div class="n"><span id="kpi_est_pdf_pend">—</span> estudios c/ Link1 s/ AC</div>
+    </div>
+  </div>
+
+  <div class="alert" id="banner_foco_critico" style="display:none;">
+    <h3 id="foco_titulo">Atención prioritaria</h3>
+    <p id="foco_desc"></p>
+    <ul id="foco_badges"></ul>
+  </div>
+
+  <!-- GRÁFICOS FILA 1 -->
+  <div class="grid-eq">
+    <div class="box">
+      <div class="top"><h2>Establecimientos por presencia (Link1)</h2><span id="chart_pres_badge">— total</span></div>
+      <div class="cv"><canvas id="chartPresenciaEstab"></canvas></div>
+      <div class="foot-note" id="chart_pres_footer"></div>
+    </div>
+    <div class="box">
+      <div class="top"><h2>Auditoría en establecimientos con PDF (Col. AC)</h2><span id="chart_aud_badge">— con PDF</span></div>
+      <div class="cv"><canvas id="chartAuditoriaEstab"></canvas></div>
+      <div class="foot-note" id="chart_aud_footer"></div>
+    </div>
+  </div>
+
+  <!-- GRÁFICOS FILA 2 -->
+  <div class="grid">
+    <div class="box">
+      <div class="top"><h2>Embudo de empleados (Col. AN)</h2><span id="chart_emp_badge">—% auditados</span></div>
+      <div class="cv"><canvas id="chartEmbudoEmp"></canvas></div>
+      <div class="foot-note" id="chart_emp_footer"></div>
+    </div>
+    <div class="box">
+      <div class="top"><h2>Avance por principales organismos</h2><span>Auditados vs. con PDF s/ auditar vs. sin Link1</span></div>
+      <div class="cv"><canvas id="chartOrganismos"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TABLA DE ESTABLECIMIENTOS -->
+  <div class="section">
+    <div class="bar"><h2>Detalle por establecimiento</h2></div>
+    <div class="controls no-print">
+      <input type="text" id="busqueda" placeholder="Buscar por establecimiento, código SRT u organismo" oninput="filtrarDatos()">
+      <select id="select_organismo" onchange="filtrarDatos()"><option value="">Todos los organismos</option></select>
+      <select id="select_dotacion" onchange="filtrarDatos()">
+        <option value="">Toda escala de personal</option>
+        <option value="grande">Gran dotación (≥ 50)</option>
+        <option value="mediana">Mediana dotación (15 a 49)</option>
+        <option value="chica">Menor dotación (&lt; 15)</option>
+      </select>
+    </div>
+    <div class="chips no-print">
+      <button class="chip active" data-filter="todos" onclick="setQuickFilter('todos', this)">Todos (<span id="count_todos">0</span>)</button>
+      <button class="chip" data-filter="sin_pres" onclick="setQuickFilter('sin_pres', this)">Sin ningún presente (<span id="count_sin_pres">0</span>)</button>
+      <button class="chip" data-filter="asist_parcial" onclick="setQuickFilter('asist_parcial', this)">Asistencia parcial (<span id="count_asist_parcial">0</span>)</button>
+      <button class="chip" data-filter="completo_link" onclick="setQuickFilter('completo_link', this)">Completo Link1 (<span id="count_completo_link">0</span>)</button>
+      <span class="chip-sep"></span>
+      <button class="chip" data-filter="aud_ninguno" onclick="setQuickFilter('aud_ninguno', this)">c/PDF · Ninguno auditado (<span id="count_aud_ninguno">0</span>)</button>
+      <button class="chip" data-filter="aud_parcial" onclick="setQuickFilter('aud_parcial', this)">c/PDF · Parcialmente auditado (<span id="count_aud_parcial">0</span>)</button>
+      <button class="chip" data-filter="aud_total" onclick="setQuickFilter('aud_total', this)">c/PDF · Totalmente auditado (<span id="count_aud_total">0</span>)</button>
+    </div>
+    <div class="bar">
+      <span class="sub" id="tabla_info_filtro">Cargando registros…</span>
+      <label class="sub no-print">Filas
+        <select id="pag_size" onchange="cambiarPageSize()">
+          <option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="9999">Todos</option>
+        </select>
+      </label>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th data-sort="srt">SRT<span class="ar"></span></th>
+          <th data-sort="establecimiento">Establecimiento<span class="ar"></span></th>
+          <th data-sort="organismo">Organismo<span class="ar"></span></th>
+          <th class="r" data-sort="empTotal">Emp. AN<span class="ar"></span></th>
+          <th class="r" data-sort="empConLink">Con Link1<span class="ar"></span></th>
+          <th data-sort="pctPresencia">% Presencia<span class="ar"></span></th>
+          <th data-sort="presenciaEstado">Estado Presencia<span class="ar"></span></th>
+          <th class="r" data-sort="empAuditados">Audit. AN<span class="ar"></span></th>
+          <th class="r" data-sort="estudiosConAC">Estudios AC<span class="ar"></span></th>
+          <th data-sort="pctAuditadoEstudios">% Aud. (Est.)<span class="ar"></span></th>
+          <th data-sort="estadoRank">Estado Auditoría<span class="ar"></span></th>
+        </tr></thead>
+        <tbody id="tabla_cuerpo"><tr><td colspan="11" class="c sub">Cargando datos…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <div id="pag_texto">Página 1 de 1</div>
+      <div class="grp no-print" id="pag_controles"></div>
+    </div>
+  </div>
+
+  <!-- RESUMEN POR ORGANISMO -->
+  <div class="section">
+    <div class="bar"><h2>Resumen por organismo</h2></div>
+    <div class="scroll free">
+      <table>
+        <thead><tr>
+          <th class="nosort">Organismo</th>
+          <th class="nosort r">Estab.</th>
+          <th class="nosort r">Sin Pres.</th>
+          <th class="nosort r">Parcial</th>
+          <th class="nosort r">Completo</th>
+          <th class="nosort r">c/PDF s/Aud.</th>
+          <th class="nosort r">Aud. Parc.</th>
+          <th class="nosort r">Aud. Total</th>
+          <th class="nosort r">Emp. AN</th>
+          <th class="nosort r">Con Link1</th>
+          <th class="nosort r">Audit. AN</th>
+          <th class="nosort">% Aud. Emp.</th>
+        </tr></thead>
+        <tbody id="tabla_organismos_cuerpo"><tr><td colspan="12" class="c sub">Cargando organismos…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    <span>Tablero Operativo 2026 · CUIT 30707519092 · Fuente: Hoja Madre (Links AG · Resultado AC · Clave AN)</span>
+    <span>Vencimiento: <span id="ftr_vencimiento">31/12/2026</span> · Actualización en vivo</span>
+  </footer>
+</div>
+
+<script>
+  let DATA = { meta: {}, organismos: [], establecimientos: [] };
+  let chartPresInstance = null, chartAudInstance = null, chartEmpInstance = null, chartOrgInstance = null;
+  let filtroActual = 'todos', campoOrden = 'empConLinkSinAuditar', ordenAsc = false;
+  let paginaActual = 1, itemsPorPagina = 50, listaFiltrada = [];
+  let sincronizando = false, _ips = null;
+  const CFG = { GRAN: 50, MEDIANA: 15, VENC: '31/12/2026' };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      th.tabIndex = 0;
+      th.setAttribute('role', 'button');
+      th.addEventListener('click', () => ordenarPor(th.dataset.sort));
+      th.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ordenarPor(th.dataset.sort); }
+      });
+    });
+    sincronizarEnVivo();
+  });
+
+  function marcarOrden() {
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      const ar = th.querySelector('.ar');
+      if (ar) ar.textContent = th.dataset.sort === campoOrden ? (ordenAsc ? ' ▲' : ' ▼') : '';
+    });
+  }
+
+  window.addEventListener('beforeprint', () => {
+    if (_ips === null) { _ips = itemsPorPagina; itemsPorPagina = 1e9; renderTabla(); }
+  });
+  window.addEventListener('afterprint', () => {
+    if (_ips !== null) { itemsPorPagina = _ips; _ips = null; renderTabla(); }
+  });
+
+  function setSync(txt) {
+    const b = document.getElementById('hdr_sync_badge');
+    if (b) b.textContent = txt;
+  }
+
+  function mostrarError(msg) {
+    sincronizando = false;
+    const btn = document.getElementById('btnSync');
+    if (btn) btn.disabled = false;
+    const banner = document.getElementById('loadingBanner');
+    banner.style.display = 'flex';
+    banner.innerHTML = `<span style="color:var(--red);font-weight:500;">${esc(msg)}</span>`;
+    setSync('Sin conexión');
+  }
+
+  function sincronizarEnVivo() {
+    if (sincronizando) return;
+    sincronizando = true;
+    const btn = document.getElementById('btnSync');
+    if (btn) btn.disabled = true;
+    setSync('Sincronizando…');
+    const banner = document.getElementById('loadingBanner');
+    banner.style.display = 'flex';
+    banner.innerHTML = '<span class="spinner"></span><span>Leyendo datos en vivo desde Hoja Madre…</span>';
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(procesarRespuestaSync)
+        .withFailureHandler(err => {
+          console.error('Error Apps Script:', err);
+          fallbackFetch();
+        })
+        .obtenerDatosControlOperativo();
+    } else {
+      fallbackFetch();
+    }
+  }
+
+  function fallbackFetch() {
+    const apiUrl = window.location.href.split('?')[0] + '?api=operativo';
+    fetch(apiUrl)
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(procesarRespuestaSync)
+      .catch(err => {
+        console.error('Error fetch sync:', err);
+        mostrarError('No se pudo cargar la información en vivo. Probá nuevamente con “Actualizar”.');
+      });
+  }
+
+  function parseFecha(s) {
+    if (s instanceof Date) return isNaN(s) ? null : new Date(s.getFullYear(), s.getMonth(), s.getDate());
+    s = String(s == null ? '' : s).trim();
+    let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    return null;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function procesarRespuestaSync(res) {
+    if (!res || res.status === 'ERROR' || !res.establecimientos || !res.establecimientos.length) {
+      mostrarError((res && res.error) ? res.error : 'La Hoja Madre no devolvió registros para el CUIT 30707519092.');
+      return;
+    }
+
+    try {
+      construirModelo(res);
+    } catch (e) {
+      console.error('Error procesando datos:', e);
+      mostrarError('No se pudieron procesar los datos del tablero.');
+      return;
+    }
+
+    sincronizando = false;
+    const btn = document.getElementById('btnSync');
+    if (btn) btn.disabled = false;
+    document.getElementById('loadingBanner').style.display = 'none';
+    const seg = res.tiempoMs ? ` (${(res.tiempoMs / 1000).toFixed(1)}s)` : '';
+    setSync('Actualizado ' + (res.corteHora || res.corte) + seg);
+  }
+
+  function dotPresencia(estado) {
+    if (estado === 'COMPLETO') return 'c-green';
+    if (estado === 'ASISTENCIA_PARCIAL') return 'c-amber';
+    return 'c-red';
+  }
+
+  function dotAuditoria(estado) {
+    if (estado === 'TOTALMENTE') return 'c-green';
+    if (estado === 'PARCIALMENTE') return 'c-amber';
+    if (estado === 'NINGUNO') return 'c-red';
+    return 'c-gray';
+  }
+
+  function construirModelo(res) {
+    const hoy = new Date();
+    const fCorte = parseFecha(res.corte) || new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    const fVenc = parseFecha(res.vencimiento) || parseFecha(CFG.VENC);
+    const corteStr = fCorte.toLocaleDateString('es-AR');
+    const vencStr = fVenc.toLocaleDateString('es-AR');
+    const diasRest = Math.max(0, Math.round((fVenc - fCorte) / 864e5));
+
+    const set = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = v;
+    };
+    const L = n => Number(n || 0).toLocaleString('es-AR');
+    const pct = (num, den) => den > 0 ? Math.round((num / den) * 1000) / 10 : 0;
+
+    const m = res.meta || {};
+    DATA = {
+      cuit: res.cuit || '30707519092',
+      nombreContrato: res.nombreContrato || 'CUIT 30707519092',
+      meta: m,
+      organismos: res.organismos || [],
+      establecimientos: (res.establecimientos || []).map(e => ({
+        ...e,
+        pres_dot: dotPresencia(e.presenciaEstado),
+        aud_dot: dotAuditoria(e.auditoriaEstado)
+      }))
+    };
+
+    set('hdr_contrato', `${DATA.nombreContrato} · CUIT ${DATA.cuit}`);
+    set('hdr_cuit', DATA.cuit);
+    set('hdr_corte', res.corteHora || corteStr);
+    set('hdr_vencimiento', vencStr);
+    set('ftr_vencimiento', vencStr);
+    set('countdown_dias', diasRest);
+
+    const empPendAuditar = m.empSinAuditar || 0;
+    const ritmo = diasRest > 0 ? Math.ceil(empPendAuditar / diasRest) : empPendAuditar;
+    set('hdr_ritmo', `${L(ritmo)} emp./día`);
+    set('hdr_estudios', L(m.totalEstudios));
+
+    // KPIs Bloque 1: Presencia Link1
+    set('kpi_emp_total', L(m.totalEmpleados));
+    set('kpi_org_count', L(m.totalOrganismos));
+    set('kpi_emp_link', L(m.empConLink));
+    set('kpi_emp_link_pct', `${m.pctEmpConLink || 0}%`);
+    set('kpi_emp_sin_link', L(m.empSinLink));
+    set('kpi_estab_total', L(m.totalEstablecimientos));
+    set('kpi_estab_con_pdf_sub', L(m.estabConPdf));
+    set('kpi_estab_sin_pres', L(m.estabSinPres));
+    set('kpi_estab_sin_pres_pct', `${pct(m.estabSinPres, m.totalEstablecimientos)}%`);
+    set('kpi_emp_en_sin_pres', L(m.empEnSinPres));
+    set('kpi_estab_parcial', L(m.estabAsistParcial));
+    set('kpi_estab_parcial_pct', `${pct(m.estabAsistParcial, m.totalEstablecimientos)}%`);
+    set('kpi_estab_completo', L(m.estabCompleto));
+    set('kpi_estab_completo_pct', `${pct(m.estabCompleto, m.totalEstablecimientos)}%`);
+
+    // KPIs Bloque 2: Auditoría Col AC (sobre estabs con PDF)
+    set('kpi_aud_universo', L(m.estabConPdf));
+    set('kpi_aud_emp_tot', L(m.empTotalEnEstabConPdf));
+    set('kpi_aud_ninguno', L(m.audNinguno));
+    set('kpi_aud_ninguno_pct', `${pct(m.audNinguno, m.estabConPdf)}%`);
+    set('kpi_aud_ninguno_emp', L(m.empLinkEnAudNinguno));
+    set('kpi_aud_parcial', L(m.audParcial));
+    set('kpi_aud_parcial_pct', `${pct(m.audParcial, m.estabConPdf)}%`);
+    set('kpi_aud_total', L(m.audTotal));
+    set('kpi_aud_total_pct', `${pct(m.audTotal, m.estabConPdf)}%`);
+    set('kpi_emp_auditados', L(m.empAuditados));
+    set('kpi_emp_aud_pct', `${m.pctEmpAuditados || 0}%`);
+    set('kpi_emp_pdf_pend', L(m.empConLinkSinAuditar));
+    set('kpi_est_pdf_pend', L(m.estudiosConLinkSinAC));
+
+    // Chips contadores
+    set('count_todos', L(m.totalEstablecimientos));
+    set('count_sin_pres', L(m.estabSinPres));
+    set('count_asist_parcial', L(m.estabAsistParcial));
+    set('count_completo_link', L(m.estabCompleto));
+    set('count_aud_ninguno', L(m.audNinguno));
+    set('count_aud_parcial', L(m.audParcial));
+    set('count_aud_total', L(m.audTotal));
+
+    // Banner Foco Crítico
+    const bannerEl = document.getElementById('banner_foco_critico');
+    const topPendAud = [...DATA.establecimientos]
+      .filter(e => e.empConLinkSinAuditar > 0)
+      .sort((a, b) => (b.empConLinkSinAuditar - a.empConLinkSinAuditar) || (b.empTotal - a.empTotal))
+      .slice(0, 5);
+
+    if (m.empConLinkSinAuditar > 0) {
+      set('foco_titulo', `${L(m.empConLinkSinAuditar)} empleados con PDF (Link1) aún pendientes de auditar en AC`);
+      document.getElementById('foco_desc').innerHTML =
+        `De <b>${L(m.estabConPdf)}</b> establecimientos con PDF, <b>${L(m.audNinguno)}</b> aún no tienen ningún estudio auditado y <b>${L(m.audParcial)}</b> tienen auditoría parcial (además de <b>${L(m.estabSinPres)}</b> establecimientos sin ningún presente). Sedes con mayor cantidad de empleados con PDF sin auditar:`;
+      document.getElementById('foco_badges').innerHTML = topPendAud.map(s =>
+        `<li><b>${esc(s.establecimiento)}</b> (SRT ${esc(s.srt)}) — ${L(s.empConLinkSinAuditar)} emp. c/ PDF s/ auditar · ${L(s.empAuditados)}/${L(s.empTotal)} auditados (${s.auditoriaLabel})</li>`
+      ).join('');
+      bannerEl.style.display = 'block';
+    } else if (m.estabSinPres > 0) {
+      const topSinPres = [...DATA.establecimientos]
+        .filter(e => e.presenciaEstado === 'SIN_PRESENTE')
+        .sort((a, b) => b.empTotal - a.empTotal)
+        .slice(0, 5);
+      set('foco_titulo', `${pct(m.estabSinPres, m.totalEstablecimientos)}% de establecimientos sin ningún presente (Link1)`);
+      document.getElementById('foco_desc').innerHTML =
+        `Todos los trabajadores con PDF ya fueron auditados. Quedan <b>${L(m.estabSinPres)}</b> establecimientos sin ningún Link1 (<b>${L(m.empEnSinPres)}</b> empleados):`;
+      document.getElementById('foco_badges').innerHTML = topSinPres.map(s =>
+        `<li><b>${esc(s.establecimiento)}</b> (SRT ${esc(s.srt)}) — ${L(s.empTotal)} empleados sin Link1</li>`
+      ).join('');
+      bannerEl.style.display = 'block';
+    } else {
+      bannerEl.style.display = 'none';
+    }
+
+    cargarSelectOrganismos();
+    renderResumenOrganismos();
+    filtrarDatos();
+    try { actualizarGraficos(); } catch (e) { console.warn('Gráficos no disponibles:', e); }
+  }
+
+  function cargarSelectOrganismos() {
+    const sel = document.getElementById('select_organismo');
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">Todos los organismos (${DATA.organismos.length})</option>`;
+    [...DATA.organismos].sort((a, b) => a.nombre.localeCompare(b.nombre)).forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.nombre;
+      opt.textContent = `${o.nombre} (${o.empTotal.toLocaleString('es-AR')})`;
+      sel.appendChild(opt);
+    });
+    if (prev) sel.value = prev;
+  }
+
+  function setQuickFilter(tipo, btn) {
+    document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filtroActual = tipo;
+    paginaActual = 1;
+    filtrarDatos();
+  }
+
+  function filtrarDatos() {
+    const q = document.getElementById('busqueda').value.toLowerCase().trim();
+    const orgSel = document.getElementById('select_organismo').value;
+    const dotSel = document.getElementById('select_dotacion').value;
+
+    listaFiltrada = DATA.establecimientos.filter(e => {
+      if (q && !(e.establecimiento + ' ' + e.srt + ' ' + e.organismo).toLowerCase().includes(q)) return false;
+      if (orgSel && e.organismo !== orgSel) return false;
+      if (dotSel === 'grande' && e.empTotal < CFG.GRAN) return false;
+      if (dotSel === 'mediana' && (e.empTotal < CFG.MEDIANA || e.empTotal >= CFG.GRAN)) return false;
+      if (dotSel === 'chica' && e.empTotal >= CFG.MEDIANA) return false;
+
+      if (filtroActual === 'sin_pres') return e.presenciaEstado === 'SIN_PRESENTE';
+      if (filtroActual === 'asist_parcial') return e.presenciaEstado === 'ASISTENCIA_PARCIAL';
+      if (filtroActual === 'completo_link') return e.presenciaEstado === 'COMPLETO';
+      if (filtroActual === 'aud_ninguno') return e.tienePdf && e.auditoriaEstado === 'NINGUNO';
+      if (filtroActual === 'aud_parcial') return e.tienePdf && e.auditoriaEstado === 'PARCIALMENTE';
+      if (filtroActual === 'aud_total') return e.tienePdf && e.auditoriaEstado === 'TOTALMENTE';
+      return true;
+    });
+
+    listaFiltrada.sort((a, b) => {
+      const A = a[campoOrden], B = b[campoOrden];
+      if (typeof A === 'string') return ordenAsc ? A.localeCompare(B) : B.localeCompare(A);
+      return ordenAsc ? (A - B) : (B - A);
+    });
+    paginaActual = 1;
+    renderTabla();
+  }
+
+  function ordenarPor(campo) {
+    if (campoOrden === campo) ordenAsc = !ordenAsc;
+    else {
+      campoOrden = campo;
+      ordenAsc = ['srt', 'establecimiento', 'organismo', 'presenciaEstado', 'estadoRank'].includes(campo);
+    }
+    filtrarDatos();
+  }
+
+  function barra(pct, cls) {
+    return `<div class="prog"><div class="track"><div class="fill ${cls || ''}" style="width:${Math.min(100, pct)}%"></div></div><span>${pct}%</span></div>`;
+  }
+
+  function renderTabla() {
+    marcarOrden();
+    const tbody = document.getElementById('tabla_cuerpo');
+    tbody.innerHTML = '';
+    const total = listaFiltrada.length;
+    document.getElementById('tabla_info_filtro').textContent = `${total.toLocaleString('es-AR')} establecimientos`;
+
+    if (total === 0) {
+      tbody.innerHTML = '<tr><td colspan="11" class="c sub" style="padding:32px">No hay establecimientos que coincidan con los criterios seleccionados.</td></tr>';
+      document.getElementById('pag_texto').textContent = '';
+      document.getElementById('pag_controles').innerHTML = '';
+      return;
+    }
+
+    const totalPaginas = Math.ceil(total / itemsPorPagina);
+    if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+    const inicio = (paginaActual - 1) * itemsPorPagina;
+    const fin = Math.min(inicio + itemsPorPagina, total);
+    const L = n => Number(n || 0).toLocaleString('es-AR');
+
+    tbody.innerHTML = listaFiltrada.slice(inicio, fin).map(e => `
+      <tr>
+        <td class="mono">${esc(e.srt)}</td>
+        <td class="strong">${esc(e.establecimiento)}</td>
+        <td><div class="ellip" title="${esc(e.organismo)}">${esc(e.organismo)}</div></td>
+        <td class="r num strong">${L(e.empTotal)}</td>
+        <td class="r num">${L(e.empConLink)}</td>
+        <td>${barra(e.pctPresencia)}</td>
+        <td><span class="tag"><i class="dot ${e.pres_dot}"></i>${esc(e.presenciaLabel)}</span></td>
+        <td class="r num strong">${L(e.empAuditados)}</td>
+        <td class="r num mono">${L(e.estudiosConAC)} / ${L(e.totalEstudios)}</td>
+        <td>${barra(e.pctAuditadoEstudios, 'fill-green')}</td>
+        <td><span class="tag"><i class="dot ${e.aud_dot}"></i>${esc(e.auditoriaLabel)}</span></td>
+      </tr>`).join('');
+
+    document.getElementById('pag_texto').textContent = `${inicio + 1}–${fin} de ${L(total)}`;
+    const dis = c => c ? 'disabled' : '';
+    document.getElementById('pag_controles').innerHTML =
+      `<button class="btn" ${dis(paginaActual === 1)} onclick="irPagina(1)">«</button>` +
+      `<button class="btn" ${dis(paginaActual === 1)} onclick="irPagina(${paginaActual - 1})">‹</button>` +
+      `<span>${paginaActual} / ${totalPaginas}</span>` +
+      `<button class="btn" ${dis(paginaActual === totalPaginas)} onclick="irPagina(${paginaActual + 1})">›</button>` +
+      `<button class="btn" ${dis(paginaActual === totalPaginas)} onclick="irPagina(${totalPaginas})">»</button>`;
+  }
+
+  function irPagina(p) { paginaActual = p; renderTabla(); }
+
+  function cambiarPageSize() {
+    itemsPorPagina = parseInt(document.getElementById('pag_size').value, 10);
+    paginaActual = 1;
+    renderTabla();
+  }
+
+  function resetFiltros() {
+    document.getElementById('busqueda').value = '';
+    document.getElementById('select_organismo').value = '';
+    document.getElementById('select_dotacion').value = '';
+    filtroActual = 'todos';
+    document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    document.querySelector('.chip[data-filter="todos"]').classList.add('active');
+    campoOrden = 'empConLinkSinAuditar';
+    ordenAsc = false;
+    paginaActual = 1;
+    filtrarDatos();
+  }
+
+  function renderResumenOrganismos() {
+    const L = n => Number(n || 0).toLocaleString('es-AR');
+    document.getElementById('tabla_organismos_cuerpo').innerHTML = DATA.organismos.map(o => `
+      <tr>
+        <td class="strong">${esc(o.nombre)}</td>
+        <td class="r num strong">${L(o.estabTotal)}</td>
+        <td class="r num" style="color:var(--red)">${L(o.estabSinPres)}</td>
+        <td class="r num" style="color:var(--amber)">${L(o.estabAsistParcial)}</td>
+        <td class="r num" style="color:var(--green)">${L(o.estabCompleto)}</td>
+        <td class="r num" style="color:var(--red)">${L(o.audNinguno)}</td>
+        <td class="r num" style="color:var(--amber)">${L(o.audParcial)}</td>
+        <td class="r num" style="color:var(--green)">${L(o.audTotal)}</td>
+        <td class="r num strong">${L(o.empTotal)}</td>
+        <td class="r num">${L(o.empConLink)}</td>
+        <td class="r num strong">${L(o.empAuditados)}</td>
+        <td>${barra(o.pctAuditadoEmp, 'fill-green')}</td>
+      </tr>`).join('');
+  }
+
+  function crearDonut(canvasId, labels, data, colors, darkTextIndices) {
+    const tot = data.reduce((a, b) => a + b, 0);
+    const dlPlugin = typeof ChartDataLabels !== 'undefined' ? [ChartDataLabels] : [];
+    return new Chart(document.getElementById(canvasId).getContext('2d'), {
+      type: 'doughnut',
+      plugins: dlPlugin,
+      data: {
+        labels: labels,
+        datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#ffffff' }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                const v = ctx.parsed || 0;
+                const p = tot > 0 ? ((v / tot) * 100).toFixed(1) : '0.0';
+                return ` ${ctx.label}: ${v.toLocaleString('es-AR')} (${p}%)`;
+              }
+            }
+          },
+          datalabels: {
+            display: 'auto',
+            color: ctx => (darkTextIndices || []).includes(ctx.dataIndex) ? '#111827' : '#ffffff',
+            font: { size: 10, weight: '600' },
+            formatter: v => {
+              const p = tot > 0 ? (v / tot) * 100 : 0;
+              return p >= 4 ? p.toFixed(1) + '%' : '';
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function actualizarGraficos() {
+    Chart.defaults.font.family = 'Inter, "Helvetica Neue", Arial, sans-serif';
+    Chart.defaults.color = '#6b7280';
+    const dlPlugin = typeof ChartDataLabels !== 'undefined' ? [ChartDataLabels] : [];
+    const m = DATA.meta;
+    const L = n => Number(n || 0).toLocaleString('es-AR');
+
+    // 1. Presencia Establecimientos (Link1)
+    const totEst = m.totalEstablecimientos || 0;
+    document.getElementById('chart_pres_badge').textContent = `${L(totEst)} total`;
+    const pctSinP = totEst > 0 ? ((m.estabSinPres / totEst) * 100).toFixed(1) : '0.0';
+    document.getElementById('chart_pres_footer').innerHTML =
+      `<b>${L(m.estabConPdf)}</b> establecimientos ya tienen al menos 1 Link1 · <b>${pctSinP}%</b> sin ningún presente.`;
+
+    if (chartPresInstance) chartPresInstance.destroy();
+    chartPresInstance = crearDonut(
+      'chartPresenciaEstab',
+      ['Sin ningún presente', 'Asistencia parcial', 'Completo (todos c/ link)'],
+      [m.estabSinPres || 0, m.estabAsistParcial || 0, m.estabCompleto || 0],
+      ['#b42318', '#c27a1a', '#2f6f56'],
+      []
+    );
+
+    // 2. Auditoría en Estab. con PDF (Col. AC)
+    const totPdf = m.estabConPdf || 0;
+    document.getElementById('chart_aud_badge').textContent = `${L(totPdf)} con PDF`;
+    const pctTotAud = totPdf > 0 ? ((m.audTotal / totPdf) * 100).toFixed(1) : '0.0';
+    document.getElementById('chart_aud_footer').innerHTML =
+      `Sobre <b>${L(totPdf)}</b> sedes con PDF: <b>${pctTotAud}%</b> totalmente auditadas (100% estudios en AC).`;
+
+    if (chartAudInstance) chartAudInstance.destroy();
+    chartAudInstance = crearDonut(
+      'chartAuditoriaEstab',
+      ['Ningún emp. auditado', 'Parcialmente auditado', 'Totalmente auditado'],
+      [m.audNinguno || 0, m.audParcial || 0, m.audTotal || 0],
+      ['#b42318', '#c27a1a', '#2f6f56'],
+      []
+    );
+
+    // 3. Embudo de Empleados Únicos (AN)
+    const totEmp = m.totalEmpleados || 0;
+    const empAud = m.empAuditados || 0;
+    const empLinkPend = m.empConLinkSinAuditar || 0;
+    const empSinLinkRest = Math.max(0, totEmp - empAud - empLinkPend);
+    document.getElementById('chart_emp_badge').textContent = `${m.pctEmpAuditados || 0}% auditados`;
+    document.getElementById('chart_emp_footer').innerHTML =
+      `<b>${L(empAud)}</b> auditados (AC) · <b>${L(empLinkPend)}</b> con Link1 listos para auditar · <b>${L(empSinLinkRest)}</b> sin Link1 ni AC.`;
+
+    if (chartEmpInstance) chartEmpInstance.destroy();
+    chartEmpInstance = crearDonut(
+      'chartEmbudoEmp',
+      ['Auditados (≥1 AC)', 'Con Link1 s/ auditar', 'Sin Link1 ni AC'],
+      [empAud, empLinkPend, empSinLinkRest],
+      ['#2f6f56', '#c27a1a', '#e5e7eb'],
+      [2]
+    );
+
+    // 4. Top Organismos (Auditados vs Con Link1 s/ auditar vs Sin Link1)
+    const topOrg = [...DATA.organismos].sort((a, b) => b.empTotal - a.empTotal).slice(0, 7);
+    if (chartOrgInstance) chartOrgInstance.destroy();
+    chartOrgInstance = new Chart(document.getElementById('chartOrganismos').getContext('2d'), {
+      type: 'bar',
+      plugins: dlPlugin,
+      data: {
+        labels: topOrg.map(o => o.nombre.length > 26 ? o.nombre.substring(0, 26) + '…' : o.nombre),
+        datasets: [
+          { label: 'Auditados (AC)', data: topOrg.map(o => o.empAuditados), backgroundColor: '#2f6f56', barThickness: 22 },
+          { label: 'Con Link1 s/ auditar', data: topOrg.map(o => o.empConLinkSinAuditar), backgroundColor: '#c27a1a', barThickness: 22 },
+          { label: 'Sin Link1 ni AC', data: topOrg.map(o => Math.max(0, o.empTotal - o.empAuditados - o.empConLinkSinAuditar)), backgroundColor: '#d1d5db', barThickness: 22 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { top: 22 } },
+        scales: {
+          x: { stacked: true, grid: { display: false }, border: { color: '#e5e7eb' }, ticks: { font: { size: 10 } } },
+          y: { stacked: true, grid: { color: '#f3f4f6' }, border: { display: false }, ticks: { font: { size: 10 } } }
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                const org = topOrg[ctx.dataIndex];
+                const v = ctx.parsed.y || 0;
+                const p = org && org.empTotal > 0 ? ((v / org.empTotal) * 100).toFixed(1) : '0.0';
+                return ` ${ctx.dataset.label}: ${v.toLocaleString('es-AR')} (${p}%)`;
+              }
+            }
+          },
+          datalabels: {
+            display: ctx => ctx.datasetIndex === 2,
+            anchor: 'end',
+            align: 'end',
+            offset: 2,
+            color: '#111827',
+            font: { size: 10, weight: '600' },
+            formatter: (v, ctx) => {
+              const org = topOrg[ctx.dataIndex];
+              if (!org || org.empTotal <= 0) return '';
+              return org.pctAuditadoEmp.toFixed(1) + '%';
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function csvCell(v) {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function exportarCSV() {
+    let csv = '\uFEFFSRT,Establecimiento,Organismo,Empleados_AN,Con_Link1,Sin_Link1,Pct_Presencia,Estado_Presencia,Auditados_AN,Con_PDF_Sin_Auditar,Estudios_AC,Estudios_Total,Pct_Auditoria_Estudios,Estado_Auditoria\n';
+    listaFiltrada.forEach(e => {
+      csv += [
+        csvCell(e.srt),
+        csvCell(e.establecimiento),
+        csvCell(e.organismo),
+        e.empTotal,
+        e.empConLink,
+        e.empSinLink,
+        e.pctPresencia + '%',
+        csvCell(e.presenciaLabel),
+        e.empAuditados,
+        e.empConLinkSinAuditar,
+        e.estudiosConAC,
+        e.totalEstudios,
+        e.pctAuditadoEstudios + '%',
+        csvCell(e.auditoriaLabel)
+      ].join(',') + '\n';
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tablero_operativo_${DATA.cuit}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>

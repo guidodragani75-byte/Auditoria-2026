@@ -348,6 +348,10 @@ function doGet(e) {
     const res = typeof sincronizarHojaKPIs === 'function' ? sincronizarHojaKPIs() : { error: 'No implementado' };
     return ContentService.createTextOutput(JSON.stringify(res, null, 2)).setMimeType(ContentService.MimeType.JSON);
   }
+  if (e.parameter.api === 'operativo') {
+    const res = typeof obtenerDatosControlOperativo === 'function' ? obtenerDatosControlOperativo() : { status: 'ERROR', error: 'No implementado' };
+    return ContentService.createTextOutput(JSON.stringify(res, null, 2)).setMimeType(ContentService.MimeType.JSON);
+  }
   if (e.parameter.api === 'inspect_bloques') {
     const t0 = new Date().getTime();
     const sheetMadre = SpreadsheetApp.openById(CONFIG.HOJA_MADRE_ID).getSheetByName(CONFIG.HOJA_MADRE_NAME);
@@ -547,6 +551,11 @@ function doGet(e) {
       html.initialData = '{}';
     }
     return html.evaluate().setTitle('Panel de KPIs y Métricas · Auditoría Médica').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  if (e.parameter.v === 'operativo' || e.parameter.v === 'control_operativo') {
+    return HtmlService.createHtmlOutputFromFile('Operativo')
+      .setTitle('Tablero de Gestión Operativa · CUIT 30707519092')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   const html = HtmlService.createTemplateFromFile('Index');
   html.url = ScriptApp.getService().getUrl();
